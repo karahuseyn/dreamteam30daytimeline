@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day Marketing Sprint — Interactive Timeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== CSS CUSTOM PROPERTIES ========== */
+:root {
+  --primary: #5B6BF0;
+  --primary-light: #8B96F5;
+  --primary-dark: #4455D4;
+  --secondary: #1A1A2E;
+  --accent: #7FB685;
+  --bg: #FAFAF7;
+  --bg-card: #FFFFFF;
+  --bg-sidebar: #F5F5F2;
+  --text: #1A1A2E;
+  --text-secondary: #4A4A5A;
+  --text-muted: #8A8A9A;
+  --border: #E8E8E4;
+  --border-light: #F0F0EC;
+  --shadow: 0 1px 3px rgba(26,26,46,0.06), 0 1px 2px rgba(26,26,46,0.04);
+  --shadow-md: 0 4px 12px rgba(26,26,46,0.08);
+  --shadow-lg: 0 8px 24px rgba(26,26,46,0.12);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 14px;
+  --hunter: #5B6BF0;
+  --hunter-bg: #EEF0FE;
+  --hunter-border: #D0D5FB;
+  --gagan: #F59E0B;
+  --gagan-bg: #FEF3C7;
+  --gagan-border: #FDE68A;
+  --rey: #10B981;
+  --rey-bg: #D1FAE5;
+  --rey-border: #A7F3D0;
+  --all-color: #8B5CF6;
+  --all-bg: #EDE9FE;
+  --all-border: #DDD6FE;
+  --phase1: #5B6BF0;
+  --phase2: #F59E0B;
+  --phase3: #10B981;
+  --phase4: #EF4444;
+  --topbar-h: 64px;
+  --sidebar-w: 240px;
+  --transition: 0.2s ease;
+}
+[data-theme="dark"] {
+  --bg: #0F0F1A;
+  --bg-card: #1A1A2E;
+  --bg-sidebar: #141425;
+  --text: #E8E8F0;
+  --text-secondary: #A0A0B8;
+  --text-muted: #6A6A80;
+  --border: #2A2A40;
+  --border-light: #222238;
+  --shadow: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+  --hunter-bg: #1E1E3A;
+  --hunter-border: #3A3A60;
+  --gagan-bg: #2A2215;
+  --gagan-border: #4A3A20;
+  --rey-bg: #152A20;
+  --rey-border: #1A3A2A;
+  --all-bg: #1E1530;
+  --all-border: #2E2545;
+}
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 15px; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+/* ========== TOP BAR ========== */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: var(--topbar-h);
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px;
+  box-shadow: var(--shadow);
+}
+.topbar__brand {
+  font-weight: 800; font-size: 1.1rem; color: var(--primary);
+  white-space: nowrap; display: flex; align-items: center; gap: 8px;
+}
+.topbar__brand svg { flex-shrink: 0; }
+.topbar__phase-bar {
+  flex: 1; max-width: 360px; display: flex; gap: 3px; height: 8px;
+  background: var(--border-light); border-radius: 4px; overflow: hidden;
+}
+.topbar__phase-seg {
+  height: 100%; border-radius: 4px; transition: width 0.5s ease;
+  position: relative;
+}
+.topbar__phase-seg[data-phase="1"] { background: var(--phase1); }
+.topbar__phase-seg[data-phase="2"] { background: var(--phase2); }
+.topbar__phase-seg[data-phase="3"] { background: var(--phase3); }
+.topbar__phase-seg[data-phase="4"] { background: var(--phase4); }
+.topbar__filters { display: flex; gap: 6px; margin-left: auto; }
+.filter-btn {
+  border: 2px solid var(--border); background: var(--bg-card);
+  color: var(--text-secondary); padding: 4px 12px; border-radius: 20px;
+  font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  transition: all var(--transition); white-space: nowrap;
+  font-family: inherit;
+}
+.filter-btn.active[data-member="hunter"] { border-color: var(--hunter); background: var(--hunter-bg); color: var(--hunter); }
+.filter-btn.active[data-member="gagan"] { border-color: var(--gagan); background: var(--gagan-bg); color: var(--gagan); }
+.filter-btn.active[data-member="rey"] { border-color: var(--rey); background: var(--rey-bg); color: var(--rey); }
+.topbar__progress {
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  font-size: 0.82rem; font-weight: 600; color: var(--text-secondary);
+}
+.progress-fill-wrap {
+  width: 100px; height: 6px; background: var(--border-light);
+  border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--accent); border-radius: 3px;
+  transition: width 0.4s ease; width: 0%;
+}
+.topbar__utils { display: flex; gap: 6px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); font-family: inherit;
+}
+.icon-btn:hover { background: var(--border-light); color: var(--text); }
+/* ========== LAYOUT ========== */
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w) 1fr;
+  margin-top: var(--topbar-h);
+  min-height: calc(100vh - var(--topbar-h));
+}
+/* ========== SIDEBAR ========== */
+.sidebar {
+  position: sticky; top: var(--topbar-h);
+  height: calc(100vh - var(--topbar-h));
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  overflow-y: auto; padding: 12px 10px;
+  scrollbar-width: thin;
+}
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.sidebar__section-label {
+  font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text-muted);
+  padding: 8px 6px 4px; margin-top: 4px;
+}
+.sidebar__day-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 8px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: all var(--transition);
+  text-decoration: none; color: var(--text-secondary);
+  font-size: 0.8rem; font-weight: 500; width: 100%;
+  border: none; background: none; font-family: inherit; text-align: left;
+}
+.sidebar__day-btn:hover { background: var(--border-light); color: var(--text); }
+.sidebar__day-btn.active { background: var(--primary); color: #fff; }
+.sidebar__day-btn.active .ring-bg { stroke: rgba(255,255,255,0.3); }
+.sidebar__day-btn.active .ring-fg { stroke: #fff; }
+.sidebar__day-btn.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.day-ring { flex-shrink: 0; }
+.ring-bg { stroke: var(--border); fill: none; stroke-width: 3; }
+.ring-fg { stroke: var(--accent); fill: none; stroke-width: 3; stroke-linecap: round;
+  transition: stroke-dashoffset 0.4s ease; }
+.sidebar__nav-extra {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.sidebar__nav-extra .sidebar__day-btn { color: var(--text-muted); font-size: 0.75rem; }
+/* ========== MAIN CONTENT ========== */
+.main { padding: 24px 32px 80px; max-width: 960px; }
+/* ========== PHASE HEADER ========== */
+.phase-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 0; margin: 24px 0 8px; border-bottom: 2px solid var(--border);
+}
+.phase-header:first-child { margin-top: 0; }
+.phase-header__badge {
+  width: 36px; height: 36px; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; font-weight: 800;
+  font-size: 1rem; color: #fff; flex-shrink: 0;
+}
+.phase-header__badge[data-phase="1"] { background: var(--phase1); }
+.phase-header__badge[data-phase="2"] { background: var(--phase2); }
+.phase-header__badge[data-phase="3"] { background: var(--phase3); }
+.phase-header__badge[data-phase="4"] { background: var(--phase4); }
+.phase-header__text h2 { font-size: 1.15rem; font-weight: 700; }
+.phase-header__text p { font-size: 0.8rem; color: var(--text-muted); margin-top: 1px; }
+/* ========== DAY CARD ========== */
+.day-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); margin-bottom: 20px;
+  box-shadow: var(--shadow); overflow: hidden;
+  transition: box-shadow var(--transition);
+}
+.day-card:hover { box-shadow: var(--shadow-md); }
+.day-card__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+}
+.day-card__title {
+  display: flex; align-items: center; gap: 10px;
+}
+.day-card__num {
+  font-size: 0.7rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 12px; color: #fff; background: var(--phase1);
+}
+.day-card[data-phase="2"] .day-card__num { background: var(--phase2); }
+.day-card[data-phase="3"] .day-card__num { background: var(--phase3); }
+.day-card[data-phase="4"] .day-card__num { background: var(--phase4); }
+.day-card__name { font-weight: 700; font-size: 0.95rem; }
+.day-card__counter {
+  font-size: 0.75rem; color: var(--text-muted); font-weight: 600;
+}
+.day-card__budget {
+  padding: 8px 18px; border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 10px;
+}
+.day-card__budget-label {
+  font-size: 0.72rem; font-weight: 600; color: var(--text-muted);
+  white-space: nowrap;
+}
+.budget-bar {
+  flex: 1; height: 6px; background: var(--border-light);
+  border-radius: 3px; overflow: hidden;
+}
+.budget-bar__fill {
+  height: 100%; border-radius: 3px; transition: width 0.6s ease;
+}
+.budget-bar__fill[data-phase="1"] { background: var(--phase1); }
+.budget-bar__fill[data-phase="2"] { background: var(--phase2); }
+.budget-bar__fill[data-phase="3"] { background: var(--phase3); }
+.budget-bar__fill[data-phase="4"] { background: var(--phase4); }
+.day-card__budget-amount {
+  font-size: 0.75rem; font-weight: 700; color: var(--text);
+  white-space: nowrap;
+}
+/* ========== TASK CARD ========== */
+.task-list { padding: 8px 12px; }
+.task-card {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 8px; border-radius: var(--radius-sm);
+  transition: all var(--transition); border: 1px solid transparent;
+}
+.task-card:hover { background: var(--border-light); }
+.task-card[data-member="hunter"] { border-left: 3px solid var(--hunter); }
+.task-card[data-member="gagan"] { border-left: 3px solid var(--gagan); }
+.task-card[data-member="rey"] { border-left: 3px solid var(--rey); }
+.task-card[data-member="all"] { border-left: 3px solid var(--all-color); }
+.task-card.completed { opacity: 0.55; }
+.task-card.completed .task-card__desc { text-decoration: line-through; }
+.task-card.hidden { display: none; }
+.task-card__check {
+  width: 18px; height: 18px; border-radius: 4px;
+  border: 2px solid var(--border); background: var(--bg-card);
+  cursor: pointer; flex-shrink: 0; margin-top: 2px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all var(--transition); appearance: none; -webkit-appearance: none;
+  font-family: inherit;
+}
+.task-card__check:checked {
+  background: var(--accent); border-color: var(--accent);
+}
+.task-card__check:checked::after {
+  content: '✓'; color: #fff; font-size: 11px; font-weight: 700;
+}
+.task-card__body { flex: 1; min-width: 0; }
+.task-card__top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.task-card__badge {
+  font-size: 0.65rem; font-weight: 700; padding: 1px 8px;
+  border-radius: 10px; text-transform: uppercase; letter-spacing: 0.03em;
+}
+.task-card__badge[data-member="hunter"] { background: var(--hunter-bg); color: var(--hunter); }
+.task-card__badge[data-member="gagan"] { background: var(--gagan-bg); color: var(--gagan); }
+.task-card__badge[data-member="rey"] { background: var(--rey-bg); color: var(--rey); }
+.task-card__badge[data-member="all"] { background: var(--all-bg); color: var(--all-color); }
+.task-card__ref {
+  font-size: 0.65rem; color: var(--text-muted); font-family: 'SF Mono', 'Fira Code', monospace;
+  background: var(--border-light); padding: 1px 6px; border-radius: 4px;
+}
+.task-card__desc {
+  font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px; line-height: 1.45;
+}
+/* ========== CHECKPOINT ========== */
+.checkpoint {
+  background: var(--bg-card); border: 2px solid var(--accent);
+  border-radius: var(--radius-lg); margin: 24px 0; padding: 20px;
+  box-shadow: var(--shadow);
+}
+.checkpoint__title {
+  font-size: 1rem; font-weight: 700; color: var(--accent);
+  display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+}
+.checkpoint__title svg { flex-shrink: 0; }
+.checkpoint table {
+  width: 100%; border-collapse: collapse; font-size: 0.8rem;
+}
+.checkpoint th {
+  text-align: left; padding: 6px 10px; font-weight: 600;
+  border-bottom: 2px solid var(--border); color: var(--text-muted);
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.checkpoint td {
+  padding: 6px 10px; border-bottom: 1px solid var(--border-light);
+}
+.checkpoint td:last-child { text-align: center; }
+.checkpoint .ck-check {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 2px solid var(--border); cursor: pointer;
+  appearance: none; -webkit-appearance: none; background: var(--bg-card);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.checkpoint .ck-check:checked { background: var(--accent); border-color: var(--accent); }
+.checkpoint .ck-check:checked::after { content: '✓'; color: #fff; font-size: 10px; font-weight: 700; }
+.checkpoint__note {
+  margin-top: 10px; padding: 8px 12px; background: var(--border-light);
+  border-radius: var(--radius-sm); font-size: 0.78rem; color: var(--text-secondary);
+}
+/* ========== DAY CARD CHECKPOINT NOTE ========== */
+.day-card__checkpoint {
+  padding: 8px 18px 12px; font-size: 0.75rem; color: var(--text-muted);
+  border-top: 1px solid var(--border-light);
+}
+.day-card__checkpoint strong { color: var(--text-secondary); }
+/* ========== COLLAPSIBLE RANGE ========== */
+.day-card--range .day-card__header { cursor: pointer; user-select: none; }
+.day-card--range .day-card__header::after {
+  content: '▾'; font-size: 0.9rem; color: var(--text-muted);
+  transition: transform var(--transition);
+}
+.day-card--range.collapsed .day-card__header::after { transform: rotate(-90deg); }
+.day-card--range.collapsed .task-list,
+.day-card--range.collapsed .day-card__budget,
+.day-card--range.collapsed .day-card__checkpoint { display: none; }
+/* ========== STANDING TASKS ========== */
+.standing-section {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); margin: 24px 0; padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.standing-section__title {
+  font-size: 0.95rem; font-weight: 700; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none;
+}
+.standing-section__title::after {
+  content: '▾'; font-size: 0.85rem; color: var(--text-muted);
+  transition: transform var(--transition); margin-left: auto;
+}
+.standing-section.collapsed .standing-section__title::after { transform: rotate(-90deg); }
+.standing-section.collapsed .standing-section__body { display: none; }
+.standing-section__sub {
+  font-size: 0.78rem; font-weight: 600; margin: 8px 0 4px;
+  display: flex; align-items: center; gap: 6px;
+}
+.standing-section__sub .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+}
+/* ========== DECISION / RISK CARDS ========== */
+.special-section { margin: 32px 0; }
+.special-section__title {
+  font-size: 1.1rem; font-weight: 700; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.decision-card, .risk-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px 16px; margin-bottom: 10px;
+  box-shadow: var(--shadow); display: flex; gap: 12px; align-items: flex-start;
+}
+.decision-card__day, .risk-card__day {
+  font-size: 0.7rem; font-weight: 700; padding: 3px 10px;
+  border-radius: 12px; white-space: nowrap; flex-shrink: 0;
+}
+.decision-card__day { background: var(--primary); color: #fff; }
+.risk-card__day { background: #FEE2E2; color: #DC2626; }
+[data-theme="dark"] .risk-card__day { background: #3B1515; color: #F87171; }
+.decision-card__body, .risk-card__body { flex: 1; }
+.decision-card__q, .risk-card__trigger {
+  font-size: 0.85rem; font-weight: 600; color: var(--text);
+}
+.decision-card__criteria, .risk-card__action {
+  font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px;
+}
+.decision-card__owner, .risk-card__owner {
+  font-size: 0.68rem; font-weight: 600; color: var(--text-muted); margin-top: 4px;
+}
+/* ========== MODAL ========== */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.5); align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-card); border-radius: var(--radius-lg);
+  padding: 28px; max-width: 380px; width: 90%; box-shadow: var(--shadow-lg);
+}
+.modal h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.modal p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 16px; }
+.modal input[type="date"] {
+  width: 100%; padding: 10px 12px; border: 2px solid var(--border);
+  border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem;
+  background: var(--bg); color: var(--text); margin-bottom: 14px;
+}
+.modal__btns { display: flex; gap: 8px; justify-content: flex-end; }
+.btn {
+  padding: 8px 18px; border-radius: var(--radius-sm); font-family: inherit;
+  font-size: 0.82rem; font-weight: 600; cursor: pointer; border: none;
+  transition: all var(--transition);
+}
+.btn--primary { background: var(--primary); color: #fff; }
+.btn--primary:hover { background: var(--primary-dark); }
+.btn--ghost { background: transparent; color: var(--text-secondary); }
+.btn--ghost:hover { background: var(--border-light); }
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+  .topbar__phase-bar { max-width: 200px; }
+  .progress-fill-wrap { width: 60px; }
+  .main { padding: 20px; }
+}
+@media (max-width: 768px) {
+  :root { --sidebar-w: 0px; --topbar-h: 56px; }
+  .layout { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+    height: auto; width: 100%; z-index: 90;
+    display: flex; gap: 2px; padding: 6px 8px;
+    overflow-x: auto; overflow-y: hidden;
+    border-right: none; border-top: 1px solid var(--border);
+    flex-direction: row; flex-wrap: nowrap;
+  }
+  .sidebar__section-label { display: none; }
+  .sidebar__day-btn { flex-shrink: 0; padding: 4px 8px; font-size: 0.72rem; min-width: auto; }
+  .sidebar__nav-extra { display: none; }
+  .main { padding: 16px 12px 90px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .topbar__phase-bar { display: none; }
+  .topbar__progress span.progress-label { display: none; }
+  .filter-btn { padding: 3px 8px; font-size: 0.7rem; }
+}
+/* ========== PRINT ========== */
+@media print {
+  .topbar, .sidebar, .icon-btn, .filter-btn, .modal-overlay { display: none !important; }
+  .layout { grid-template-columns: 1fr; margin-top: 0; }
+  .main { padding: 0; max-width: 100%; }
+  .day-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  .task-card__check { border: 1px solid #666; }
+  .task-card__check:checked::after { content: '✓'; color: #000; }
+  .checkpoint { break-inside: avoid; }
+  .day-card--range.collapsed .task-list,
+  .day-card--range.collapsed .day-card__budget { display: block !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header class="topbar">
+  <div class="topbar__brand">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect width="24" height="24" rx="6" fill="#5B6BF0"/><path d="M7 12l3 3 7-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    30-Day Sprint
+  </div>
+  <div class="topbar__phase-bar" title="Phase progress">
+    <div class="topbar__phase-seg" data-phase="1" style="width:25%"></div>
+    <div class="topbar__phase-seg" data-phase="2" style="width:25%"></div>
+    <div class="topbar__phase-seg" data-phase="3" style="width:25%"></div>
+    <div class="topbar__phase-seg" data-phase="4" style="width:25%"></div>
+  </div>
+  <div class="topbar__filters">
+    <button class="filter-btn active" data-member="hunter" onclick="App.toggleFilter('hunter')">Hunter</button>
+    <button class="filter-btn active" data-member="gagan" onclick="App.toggleFilter('gagan')">Gagan</button>
+    <button class="filter-btn active" data-member="rey" onclick="App.toggleFilter('rey')">Rey</button>
+  </div>
+  <div class="topbar__progress">
+    <span class="progress-label" id="progressText">0 / 170</span>
+    <div class="progress-fill-wrap"><div class="progress-fill" id="progressBar"></div></div>
+  </div>
+  <div class="topbar__utils">
+    <button class="icon-btn" onclick="App.openStartDate()" title="Set start date">📅</button>
+    <button class="icon-btn" onclick="App.toggleDark()" title="Toggle dark mode" id="darkBtn">🌙</button>
+    <button class="icon-btn" onclick="window.print()" title="Print">🖨</button>
+  </div>
+</header>
+
+<!-- ===== START DATE MODAL ===== -->
+<div class="modal-overlay" id="startDateModal">
+  <div class="modal">
+    <h3>Set Sprint Start Date</h3>
+    <p>Enter Day 1 of the 30-day sprint. The "Today" indicator will highlight the current day.</p>
+    <input type="date" id="startDateInput">
+    <div class="modal__btns">
+      <button class="btn btn--ghost" onclick="App.closeStartDate()">Cancel</button>
+      <button class="btn btn--primary" onclick="App.saveStartDate()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LAYOUT ===== -->
+<div class="layout">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar__section-label">Phase 1 — Foundation</div>
+  <button class="sidebar__day-btn" data-target="day-1"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="1"/></svg>Day 1</button>
+  <button class="sidebar__day-btn" data-target="day-2"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="2"/></svg>Day 2</button>
+  <button class="sidebar__day-btn" data-target="day-3"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="3"/></svg>Day 3</button>
+  <button class="sidebar__day-btn" data-target="day-4"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="4"/></svg>Day 4</button>
+  <button class="sidebar__day-btn" data-target="day-5"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="5"/></svg>Day 5</button>
+  <button class="sidebar__day-btn" data-target="day-6"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="6"/></svg>Day 6</button>
+  <button class="sidebar__day-btn" data-target="day-7"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="7"/></svg>Day 7</button>
+
+  <div class="sidebar__section-label">Phase 2 — Expansion</div>
+  <button class="sidebar__day-btn" data-target="day-8"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="8"/></svg>Day 8</button>
+  <button class="sidebar__day-btn" data-target="day-9"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="9"/></svg>Day 9</button>
+  <button class="sidebar__day-btn" data-target="day-10"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="10"/></svg>Day 10</button>
+  <button class="sidebar__day-btn" data-target="day-11-12"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="11-12"/></svg>Day 11-12</button>
+  <button class="sidebar__day-btn" data-target="day-13"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="13"/></svg>Day 13</button>
+  <button class="sidebar__day-btn" data-target="day-14"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="14"/></svg>Day 14</button>
+
+  <div class="sidebar__section-label">Phase 3 — Optimization</div>
+  <button class="sidebar__day-btn" data-target="day-15-17"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="15-17"/></svg>Day 15-17</button>
+  <button class="sidebar__day-btn" data-target="day-18-21"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="18-21"/></svg>Day 18-21</button>
+
+  <div class="sidebar__section-label">Phase 4 — Scaling</div>
+  <button class="sidebar__day-btn" data-target="day-22-25"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="22-25"/></svg>Day 22-25</button>
+  <button class="sidebar__day-btn" data-target="day-26-28"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="26-28"/></svg>Day 26-28</button>
+  <button class="sidebar__day-btn" data-target="day-29-30"><svg class="day-ring" width="22" height="22" viewBox="0 0 22 22"><circle class="ring-bg" cx="11" cy="11" r="9"/><circle class="ring-fg" cx="11" cy="11" r="9" stroke-dasharray="56.5" stroke-dashoffset="56.5" data-day="29-30"/></svg>Day 29-30</button>
+
+  <div class="sidebar__nav-extra">
+    <button class="sidebar__day-btn" data-target="standing-tasks">📋 Standing Tasks</button>
+    <button class="sidebar__day-btn" data-target="decision-points">🎯 Decisions</button>
+    <button class="sidebar__day-btn" data-target="risk-triggers">⚠️ Risks</button>
+  </div>
+</aside>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main" id="mainContent">
+
+<!-- ================= PHASE 1 ================= -->
+<div class="phase-header" id="phase-1">
+  <div class="phase-header__badge" data-phase="1">1</div>
+  <div class="phase-header__text">
+    <h2>Foundation</h2>
+    <p>Days 1-7 — Montreal optimized, Ottawa launched, Halifax started</p>
+  </div>
+</div>
+
+<!-- DAY 1 -->
+<div class="day-card" data-phase="1" id="day-1" data-day="1">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 1</span><span class="day-card__name">Montreal Infrastructure Audit + Ottawa Kickoff</span></div>
+    <span class="day-card__counter" data-day-counter="1"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:7.7%"></div></div>
+    <span class="day-card__budget-amount">C$50/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d1-hunter-1"><input type="checkbox" class="task-card__check" data-task="d1-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">google-ads-montreal.md</span></div><div class="task-card__desc">Audit Coliville Google Ads (AW-17953956338) — review 2 existing campaigns, identify gaps vs 4-campaign architecture</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d1-hunter-2"><input type="checkbox" class="task-card__check" data-task="d1-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate all Montreal RSA copy (3 EN + 3 FR RSAs) if not already done</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d1-hunter-3"><input type="checkbox" class="task-card__check" data-task="d1-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate Montreal listing descriptions (Short/Medium/Long × 3 buildings × EN/FR)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d1-hunter-4"><input type="checkbox" class="task-card__check" data-task="d1-hunter-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">setup-access.md</span></div><div class="task-card__desc">Provide Mac mini access to Gagan (Claude and AI tools pre-installed)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d1-hunter-5"><input type="checkbox" class="task-card__check" data-task="d1-hunter-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">setup-access.md</span></div><div class="task-card__desc">Provide email access to Gagan for brand account setup</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d1-gagan-1"><input type="checkbox" class="task-card__check" data-task="d1-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-montreal.md</span></div><div class="task-card__desc">Reactivate Coliville Google Ads — unpause Brand + High-Intent EN campaigns at 50% budget (C$50/day)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d1-gagan-2"><input type="checkbox" class="task-card__check" data-task="d1-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Verify Montreal conversion tracking — test tour_request, submit_application, whatsapp_click events</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d1-gagan-3"><input type="checkbox" class="task-card__check" data-task="d1-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Create Passage Google Ads account (new account, CAD, EST timezone)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d1-gagan-4"><input type="checkbox" class="task-card__check" data-task="d1-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">setup-access.md</span></div><div class="task-card__desc">Download Slynumber app and confirm Mac mini setup is working</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d1-rey-1"><input type="checkbox" class="task-card__check" data-task="d1-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Coliville on FB Marketplace — all 3 buildings, EN + FR</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d1-rey-2"><input type="checkbox" class="task-card__check" data-task="d1-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Create Coliville Spareroom account, post 3 listings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d1-rey-3"><input type="checkbox" class="task-card__check" data-task="d1-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">setup-access.md</span></div><div class="task-card__desc">Provide Gagan access to Slynumber phone number (+1 917 735 6528) for verification codes</div></div></div>
+  </div>
+  <div class="day-card__checkpoint"><strong>Checkpoint:</strong> Montreal Google Ads serving, FB Marketplace live, Spareroom live</div>
+</div>
+
+<!-- DAY 2 -->
+<div class="day-card" data-phase="1" id="day-2" data-day="2">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 2</span><span class="day-card__name">Montreal Expansion + Ottawa Tracking</span></div>
+    <span class="day-card__counter" data-day-counter="2"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:7.7%"></div></div>
+    <span class="day-card__budget-amount">C$50/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d2-hunter-1"><input type="checkbox" class="task-card__check" data-task="d2-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate Ottawa Passage RSA copy (3 EN + 2 FR RSAs)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d2-hunter-2"><input type="checkbox" class="task-card__check" data-task="d2-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate Ottawa Passage listing descriptions (6 buildings)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d2-hunter-3"><input type="checkbox" class="task-card__check" data-task="d2-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate Riverflow RSA copy (3 EN RSAs, luxury tone)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-1"><input type="checkbox" class="task-card__check" data-task="d2-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-montreal.md</span></div><div class="task-card__desc">Create FR campaign for Montreal (Campaign 3) — upload keywords + ad copy</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-2"><input type="checkbox" class="task-card__check" data-task="d2-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-montreal.md</span></div><div class="task-card__desc">Create Newcomer campaign for Montreal (Campaign 4)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-3"><input type="checkbox" class="task-card__check" data-task="d2-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Install GA4 + GTM on passagestay.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-4"><input type="checkbox" class="task-card__check" data-task="d2-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Install Meta Pixel on passagestay.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-5"><input type="checkbox" class="task-card__check" data-task="d2-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Create Instagram account for Passage</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-6"><input type="checkbox" class="task-card__check" data-task="d2-gagan-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Create Instagram account for Circle</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-7"><input type="checkbox" class="task-card__check" data-task="d2-gagan-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Create Instagram account for Nook</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d2-gagan-8"><input type="checkbox" class="task-card__check" data-task="d2-gagan-8"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Connect all three Instagram accounts to Facebook page on Mac mini</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-1"><input type="checkbox" class="task-card__check" data-task="d2-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-kijiji.md</span></div><div class="task-card__desc">Post Coliville on Kijiji — 3 buildings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-2"><input type="checkbox" class="task-card__check" data-task="d2-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-roomies.md</span></div><div class="task-card__desc">Post Coliville on Roomies.ca — 3 listings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-3"><input type="checkbox" class="task-card__check" data-task="d2-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">First Spareroom ISO outreach — Montreal (10-15 messages)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-4"><input type="checkbox" class="task-card__check" data-task="d2-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-logisquebec.md</span></div><div class="task-card__desc">Post Montreal listings on LogisQuebec.com — FR + EN, chambre a louer category</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-5"><input type="checkbox" class="task-card__check" data-task="d2-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-liv-rent.md</span></div><div class="task-card__desc">Create landlord account on Liv.rent — post Montreal room listings with ID verification</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-6"><input type="checkbox" class="task-card__check" data-task="d2-rey-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-louer-ca.md</span></div><div class="task-card__desc">Post Montreal listings on Louer.ca — French-first, chambre a louer</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d2-rey-7"><input type="checkbox" class="task-card__check" data-task="d2-rey-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-zumper.md</span></div><div class="task-card__desc">Post Montreal listings on Zumper (auto-syndicates to PadMapper) — bilingual room descriptions</div></div></div>
+  </div>
+  <div class="day-card__checkpoint"><strong>Checkpoint:</strong> Montreal on 4 campaigns, 4 organic platforms live</div>
+</div>
+
+<!-- DAY 3 -->
+<div class="day-card" data-phase="1" id="day-3" data-day="3">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 3</span><span class="day-card__name">Ottawa Ads Build + Montreal Full Organic</span></div>
+    <span class="day-card__counter" data-day-counter="3"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:7.7%"></div></div>
+    <span class="day-card__budget-amount">C$50/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d3-hunter-1"><input type="checkbox" class="task-card__check" data-task="d3-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Generate ISO outreach scripts for Montreal + Ottawa</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d3-hunter-2"><input type="checkbox" class="task-card__check" data-task="d3-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Daily report: Montreal Day 1-2 performance</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-1"><input type="checkbox" class="task-card__check" data-task="d3-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Upload Passage Brand + High-Intent EN campaigns (C1 + C2)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-2"><input type="checkbox" class="task-card__check" data-task="d3-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Create Riverflow Google Ads account (separate from Passage)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-3"><input type="checkbox" class="task-card__check" data-task="d3-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">Add all ad extensions for Montreal (sitelinks per building)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-4"><input type="checkbox" class="task-card__check" data-task="d3-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Use Claude to generate Instagram optimization plan for Passage, Circle, and Nook (username, bio, profile image, content pillars)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-5"><input type="checkbox" class="task-card__check" data-task="d3-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">instagram-setup.md</span></div><div class="task-card__desc">Manually implement Instagram optimization recommendations for all three accounts</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d3-gagan-6"><input type="checkbox" class="task-card__check" data-task="d3-gagan-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">gmail-setup.md</span></div><div class="task-card__desc">Create Gmail accounts for Passage, Circle, and Nook (use Slynumber for verification)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-1"><input type="checkbox" class="task-card__check" data-task="d3-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Passage on FB Marketplace — top 3 buildings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-2"><input type="checkbox" class="task-card__check" data-task="d3-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Post Passage on Spareroom + Roomies.ca</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-3"><input type="checkbox" class="task-card__check" data-task="d3-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Montreal Spareroom ISO outreach (10+ messages)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-4"><input type="checkbox" class="task-card__check" data-task="d3-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-craigslist.md</span></div><div class="task-card__desc">Post Coliville on Craigslist + Rentals.ca</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-5"><input type="checkbox" class="task-card__check" data-task="d3-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-places4students.md</span></div><div class="task-card__desc">Post Montreal listings on Places4Students.com — select McGill, Concordia, UdeM (~$40-60/listing)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-6"><input type="checkbox" class="task-card__check" data-task="d3-rey-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-uniplaces.md</span></div><div class="task-card__desc">Create host profile on Uniplaces.com — verify ID, list private rooms in shared flat</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-7"><input type="checkbox" class="task-card__check" data-task="d3-rey-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-housinganywhere.md</span></div><div class="task-card__desc">Post Montreal listings on HousingAnywhere.com — private rooms, 1-month min stay, highlight escrow system</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-8"><input type="checkbox" class="task-card__check" data-task="d3-rey-8"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-student-com.md</span></div><div class="task-card__desc">Contact Student.com partnerships team to list Montreal coliving property</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-9"><input type="checkbox" class="task-card__check" data-task="d3-rey-9"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-amber-student.md</span></div><div class="task-card__desc">Submit Montreal property to Amber Student via partner intake form</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-10"><input type="checkbox" class="task-card__check" data-task="d3-rey-10"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-university-living.md</span></div><div class="task-card__desc">Submit Montreal property to University Living for student accommodation listings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d3-rey-11"><input type="checkbox" class="task-card__check" data-task="d3-rey-11"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-casita.md</span></div><div class="task-card__desc">Submit Montreal property to Casita.com for student accommodation page</div></div></div>
+  </div>
+  <div class="day-card__checkpoint"><strong>Checkpoint:</strong> Passage campaigns built (not yet live), Montreal on all Tier 1-2 platforms</div>
+</div>
+
+<!-- DAY 4 -->
+<div class="day-card" data-phase="1" id="day-4" data-day="4">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 4</span><span class="day-card__name">Ottawa Launches + Riverflow Setup</span></div>
+    <span class="day-card__counter" data-day-counter="4"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:10.2%"></div></div>
+    <span class="day-card__budget-amount">C$66/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d4-hunter-1"><input type="checkbox" class="task-card__check" data-task="d4-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate Riverflow listing descriptions (luxury studio format)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d4-hunter-2"><input type="checkbox" class="task-card__check" data-task="d4-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">google-ads-montreal.md</span></div><div class="task-card__desc">Review Montreal Search Terms Report — flag negatives</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-1"><input type="checkbox" class="task-card__check" data-task="d4-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Upload Passage FR campaign (C3) + Newcomer (C4)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-2"><input type="checkbox" class="task-card__check" data-task="d4-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Launch Passage Google Ads at 50% budget (C$16/day)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-3"><input type="checkbox" class="task-card__check" data-task="d4-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Install GA4 + GTM + Meta Pixel on theriverflow.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-4"><input type="checkbox" class="task-card__check" data-task="d4-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Upload Riverflow Brand + High-Intent EN campaigns</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-5"><input type="checkbox" class="task-card__check" data-task="d4-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Use Claude/Claude Code to generate full Google Ads structure for Circle and Nook</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d4-gagan-6"><input type="checkbox" class="task-card__check" data-task="d4-gagan-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Export Google Ads structure and import into Google Ads Editor for Circle and Nook</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-1"><input type="checkbox" class="task-card__check" data-task="d4-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Riverflow on FB Marketplace (apartment category, NOT co-living)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-2"><input type="checkbox" class="task-card__check" data-task="d4-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-kijiji.md</span></div><div class="task-card__desc">Post Passage on Kijiji + Coliving.com</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-3"><input type="checkbox" class="task-card__check" data-task="d4-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Ottawa Spareroom ISO outreach (10+ messages)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-4"><input type="checkbox" class="task-card__check" data-task="d4-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">First Cockroach refresh — delete/repost Montreal FB Marketplace listings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-5"><input type="checkbox" class="task-card__check" data-task="d4-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-bookmycoliving.md</span></div><div class="task-card__desc">Register on BookMyColiving.com — create company profile, list all Montreal rooms (100% free, zero commission)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-6"><input type="checkbox" class="task-card__check" data-task="d4-rey-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-startcoliving.md</span></div><div class="task-card__desc">Submit Montreal property to Startcoliving.com — emphasize community and lifestyle aspect</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-7"><input type="checkbox" class="task-card__check" data-task="d4-rey-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-roomi.md</span></div><div class="task-card__desc">Post Montreal listings on Roomi app — create landlord account, complete identity verification</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-8"><input type="checkbox" class="task-card__check" data-task="d4-rey-8"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-iroomit.md</span></div><div class="task-card__desc">Post Montreal listings on iRoomit.com — free landlord account, bilingual descriptions</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-9"><input type="checkbox" class="task-card__check" data-task="d4-rey-9"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-roomster.md</span></div><div class="task-card__desc">Post Montreal listings on Roomster.com — complete profile and verify identity</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d4-rey-10"><input type="checkbox" class="task-card__check" data-task="d4-rey-10"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-quoloc.md</span></div><div class="task-card__desc">Post Montreal listings on Quoloc.com — target colocation Montreal keyword, bilingual FR + EN</div></div></div>
+  </div>
+  <div class="day-card__checkpoint"><strong>Checkpoint:</strong> Passage live on Google Ads, Riverflow tracking installed</div>
+</div>
+
+<!-- DAY 5 -->
+<div class="day-card" data-phase="1" id="day-5" data-day="5">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 5</span><span class="day-card__name">Halifax Kickoff + Riverflow Launch</span></div>
+    <span class="day-card__counter" data-day-counter="5"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:12%"></div></div>
+    <span class="day-card__budget-amount">C$78/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d5-hunter-1"><input type="checkbox" class="task-card__check" data-task="d5-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate Halifax Nova ad copy (apartment-focused)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d5-hunter-2"><input type="checkbox" class="task-card__check" data-task="d5-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate Halifax listing descriptions (apartment format)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d5-hunter-3"><input type="checkbox" class="task-card__check" data-task="d5-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Montreal + Ottawa Day 3-4 performance report</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d5-hunter-4"><input type="checkbox" class="task-card__check" data-task="d5-hunter-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">google-ads-billing.md</span></div><div class="task-card__desc">Add payment details to Google Ads accounts when Gagan confirms readiness (Passage, Circle, Nook)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-1"><input type="checkbox" class="task-card__check" data-task="d5-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Launch Riverflow Google Ads at 50% budget (C$12/day)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-2"><input type="checkbox" class="task-card__check" data-task="d5-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">Add Riverflow ad extensions</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-3"><input type="checkbox" class="task-card__check" data-task="d5-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-halifax.md</span></div><div class="task-card__desc">Create Nova Google Ads account (CAD, AST timezone)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-4"><input type="checkbox" class="task-card__check" data-task="d5-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Install GA4 + GTM + Meta Pixel on novastay.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-5"><input type="checkbox" class="task-card__check" data-task="d5-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Make manual changes to keywords, ad copy, and structure for Circle and Nook Google Ads</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d5-gagan-6"><input type="checkbox" class="task-card__check" data-task="d5-gagan-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-billing.md</span></div><div class="task-card__desc">Notify Hunter that Google Ads billing setup is needed for Passage, Circle, and Nook</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-1"><input type="checkbox" class="task-card__check" data-task="d5-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-rentals-ca.md</span></div><div class="task-card__desc">Post Riverflow on Rentals.ca + Kijiji (apartment listings)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-2"><input type="checkbox" class="task-card__check" data-task="d5-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Nova on FB Marketplace — top 2 buildings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-3"><input type="checkbox" class="task-card__check" data-task="d5-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Full refresh: Montreal + Ottawa FB Marketplace (48h cycle)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-4"><input type="checkbox" class="task-card__check" data-task="d5-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-homestay.md</span></div><div class="task-card__desc">Post Montreal listings on Homestay.com — create host profile, emphasize community environment</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-5"><input type="checkbox" class="task-card__check" data-task="d5-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-emaple.md</span></div><div class="task-card__desc">Post Montreal listings on e-maple.net (Chinese Canadian portal) — bilingual EN + Chinese</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-6"><input type="checkbox" class="task-card__check" data-task="d5-rey-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-immojeune.md</span></div><div class="task-card__desc">Submit Montreal property to Immojeune.com — French student housing portal, French-first listing</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-7"><input type="checkbox" class="task-card__check" data-task="d5-rey-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-erasmusplay.md</span></div><div class="task-card__desc">Submit Montreal property to Erasmusplay.com — target European exchange students</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-8"><input type="checkbox" class="task-card__check" data-task="d5-rey-8"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-nestpick.md</span></div><div class="task-card__desc">Submit Montreal property to Nestpick.com — furnished rooms for international renters</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-9"><input type="checkbox" class="task-card__check" data-task="d5-rey-9"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-uhomes.md</span></div><div class="task-card__desc">Submit Montreal property to Uhomes.com — target Asian international students, highlight all-inclusive pricing</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-10"><input type="checkbox" class="task-card__check" data-task="d5-rey-10"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-reddit.md</span></div><div class="task-card__desc">Post in Reddit r/movingtomontreal and r/montreal — friendly, conversational tone with listing details</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d5-rey-11"><input type="checkbox" class="task-card__check" data-task="d5-rey-11"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-nextdoor.md</span></div><div class="task-card__desc">Post Montreal coliving listing on Nextdoor — neighbourhood-focused, short description</div></div></div>
+  </div>
+  <div class="day-card__checkpoint"><strong>Checkpoint:</strong> 3 cities on Google Ads, Halifax tracking installed</div>
+</div>
+
+<!-- DAY 6 -->
+<div class="day-card" data-phase="1" id="day-6" data-day="6">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 6</span><span class="day-card__name">Halifax Ads Build + Ottawa Optimization</span></div>
+    <span class="day-card__counter" data-day-counter="6"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:15.8%"></div></div>
+    <span class="day-card__budget-amount">C$103/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d6-hunter-1"><input type="checkbox" class="task-card__check" data-task="d6-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Review Ottawa Search Terms Reports (Passage + Riverflow)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d6-hunter-2"><input type="checkbox" class="task-card__check" data-task="d6-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">google-ads-ottawa.md</span></div><div class="task-card__desc">Verify Passage/Riverflow keyword separation — no cannibalization</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d6-hunter-3"><input type="checkbox" class="task-card__check" data-task="d6-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">content-pipeline.md</span></div><div class="task-card__desc">Supply ~60 apartment and common area photos to Gagan for content pipeline</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d6-gagan-1"><input type="checkbox" class="task-card__check" data-task="d6-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-halifax.md</span></div><div class="task-card__desc">Upload Nova Brand + High-Intent EN + Newcomer/Military campaigns</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d6-gagan-2"><input type="checkbox" class="task-card__check" data-task="d6-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">Add Passage + Riverflow ad extensions</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d6-gagan-3"><input type="checkbox" class="task-card__check" data-task="d6-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Set up Montreal Meta Ads — retargeting campaign (website visitors)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d6-gagan-4"><input type="checkbox" class="task-card__check" data-task="d6-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">content-pipeline.md</span></div><div class="task-card__desc">Receive photos from Hunter and begin photo enhancement workflow (ChatGPT/Gemini)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d6-gagan-5"><input type="checkbox" class="task-card__check" data-task="d6-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">content-pipeline.md</span></div><div class="task-card__desc">Post first enhanced photo on Passage, Circle, and Nook Instagram accounts</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-1"><input type="checkbox" class="task-card__check" data-task="d6-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-kijiji.md</span></div><div class="task-card__desc">Post Nova on Kijiji + Roomies.ca</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-2"><input type="checkbox" class="task-card__check" data-task="d6-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-rentals-ca.md</span></div><div class="task-card__desc">Post Nova on Rentals.ca (apartment listings — full unit photos)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-3"><input type="checkbox" class="task-card__check" data-task="d6-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Spareroom ISO outreach — Montreal + Ottawa (10+ messages each)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-4"><input type="checkbox" class="task-card__check" data-task="d6-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-sublet.md</span></div><div class="task-card__desc">Post Montreal listings on Sublet.com — furnished, short-to-medium term rooms (~$15-25/listing)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-5"><input type="checkbox" class="task-card__check" data-task="d6-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-lespac.md</span></div><div class="task-card__desc">Post Montreal listings on LesPAC.com — French only, chambre a louer category</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-6"><input type="checkbox" class="task-card__check" data-task="d6-rey-6"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-rentfaster.md</span></div><div class="task-card__desc">Post Montreal listings on Rentfaster.ca — free basic listing for additional exposure</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d6-rey-7"><input type="checkbox" class="task-card__check" data-task="d6-rey-7"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-studapart.md</span></div><div class="task-card__desc">Submit Montreal property to Studapart — French student platform targeting exchange students</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 7 -->
+<div class="day-card" data-phase="1" id="day-7" data-day="7">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 7</span><span class="day-card__name">Week 1 Review + Halifax Launch</span></div>
+    <span class="day-card__counter" data-day-counter="7"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="1" style="width:19.1%"></div></div>
+    <span class="day-card__budget-amount">C$124/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d7-hunter-1"><input type="checkbox" class="task-card__check" data-task="d7-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Compile Week 1 performance report — Montreal + Ottawa</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d7-hunter-2"><input type="checkbox" class="task-card__check" data-task="d7-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">Identify top-performing ad copy and keywords across cities</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d7-hunter-3"><input type="checkbox" class="task-card__check" data-task="d7-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Plan Toronto ad copy generation for Week 2</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d7-gagan-1"><input type="checkbox" class="task-card__check" data-task="d7-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-halifax.md</span></div><div class="task-card__desc">Launch Halifax Google Ads at 50% budget (C$21/day)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d7-gagan-2"><input type="checkbox" class="task-card__check" data-task="d7-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Set up Ottawa Meta Ads — Passage retargeting + Riverflow retargeting</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d7-gagan-3"><input type="checkbox" class="task-card__check" data-task="d7-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">Montreal Google Ads Quality Score audit — flag QS &lt; 5</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d7-gagan-4"><input type="checkbox" class="task-card__check" data-task="d7-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">content-pipeline.md</span></div><div class="task-card__desc">Continue daily photo posting — one enhanced photo per day on each Instagram account (Passage, Circle, Nook)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d7-gagan-5"><input type="checkbox" class="task-card__check" data-task="d7-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">content-pipeline.md</span></div><div class="task-card__desc">Create video content using Runway from selected enhanced photos for Instagram Reels</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d7-rey-1"><input type="checkbox" class="task-card__check" data-task="d7-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Full refresh — ALL cities FB Marketplace (Friday refresh)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d7-rey-2"><input type="checkbox" class="task-card__check" data-task="d7-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Post Nova on Spareroom</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d7-rey-3"><input type="checkbox" class="task-card__check" data-task="d7-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">REY-PLAYBOOK.md</span></div><div class="task-card__desc">Week 1 lead count + response time report</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d7-rey-4"><input type="checkbox" class="task-card__check" data-task="d7-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">REY-PLAYBOOK.md</span></div><div class="task-card__desc">Review all 42 platform listings — update availability, respond to all leads within 2 hours</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d7-rey-5"><input type="checkbox" class="task-card__check" data-task="d7-rey-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">REY-PLAYBOOK.md</span></div><div class="task-card__desc">Set up ongoing maintenance routine — daily Kijiji bumps, FB Group reshares, and lead tracking spreadsheet</div></div></div>
+  </div>
+</div>
+
+<!-- WEEK 1 CHECKPOINT -->
+<div class="checkpoint" id="checkpoint-1">
+  <div class="checkpoint__title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7FB685" stroke-width="2"/><path d="M8 12l3 3 5-5" stroke="#7FB685" stroke-width="2" stroke-linecap="round"/></svg> Week 1 Checkpoint</div>
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Montreal leads (7 days)</td><td>50+</td><td><input type="checkbox" class="ck-check" data-task="ck1-1"></td></tr>
+      <tr><td>Ottawa leads (5 days)</td><td>25+</td><td><input type="checkbox" class="ck-check" data-task="ck1-2"></td></tr>
+      <tr><td>Halifax leads (2 days)</td><td>5+</td><td><input type="checkbox" class="ck-check" data-task="ck1-3"></td></tr>
+      <tr><td>Google Ads campaigns live</td><td>10+</td><td><input type="checkbox" class="ck-check" data-task="ck1-4"></td></tr>
+      <tr><td>Organic platforms with active listings</td><td>15+</td><td><input type="checkbox" class="ck-check" data-task="ck1-5"></td></tr>
+      <tr><td>Average response time</td><td>&lt; 10 min</td><td><input type="checkbox" class="ck-check" data-task="ck1-6"></td></tr>
+      <tr><td>Total spend</td><td>~C$600-800</td><td><input type="checkbox" class="ck-check" data-task="ck1-7"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= PHASE 2 ================= -->
+<div class="phase-header" id="phase-2">
+  <div class="phase-header__badge" data-phase="2">2</div>
+  <div class="phase-header__text">
+    <h2>Expansion</h2>
+    <p>Days 8-14 — Toronto launched, London research complete, all cities at 75% budget</p>
+  </div>
+</div>
+
+<!-- DAY 8 -->
+<div class="day-card" data-phase="2" id="day-8" data-day="8">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 8</span><span class="day-card__name">Toronto Kickoff</span></div>
+    <span class="day-card__counter" data-day-counter="8"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:25.2%"></div></div>
+    <span class="day-card__budget-amount">C$164/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d8-hunter-1"><input type="checkbox" class="task-card__check" data-task="d8-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate all Toronto Circle ad copy (3 RSAs × 6 buildings)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d8-hunter-2"><input type="checkbox" class="task-card__check" data-task="d8-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate Toronto listing descriptions (6 buildings × 3 lengths)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d8-gagan-1"><input type="checkbox" class="task-card__check" data-task="d8-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-toronto.md</span></div><div class="task-card__desc">Create Circle Google Ads account (CAD, EST timezone)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d8-gagan-2"><input type="checkbox" class="task-card__check" data-task="d8-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Install GA4 + GTM + Meta Pixel on circlestay.ca</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d8-gagan-3"><input type="checkbox" class="task-card__check" data-task="d8-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Increase Montreal budget to 75% (C$75/day Google)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d8-rey-1"><input type="checkbox" class="task-card__check" data-task="d8-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Circle on FB Marketplace — The Maddox + The Yonge (cheapest, highest demand)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d8-rey-2"><input type="checkbox" class="task-card__check" data-task="d8-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-roomies.md</span></div><div class="task-card__desc">Post Circle on Roomies.ca + Kijiji</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d8-rey-3"><input type="checkbox" class="task-card__check" data-task="d8-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">48h refresh: Montreal + Ottawa FB Marketplace</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 9 -->
+<div class="day-card" data-phase="2" id="day-9" data-day="9">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 9</span><span class="day-card__name">Toronto Ads Build + Portfolio Optimization</span></div>
+    <span class="day-card__counter" data-day-counter="9"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:30.8%"></div></div>
+    <span class="day-card__budget-amount">C$200/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d9-hunter-1"><input type="checkbox" class="task-card__check" data-task="d9-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Review all Search Terms Reports — Montreal, Ottawa, Halifax</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d9-hunter-2"><input type="checkbox" class="task-card__check" data-task="d9-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">ISO outreach scripts customized for Toronto market</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d9-gagan-1"><input type="checkbox" class="task-card__check" data-task="d9-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-toronto.md</span></div><div class="task-card__desc">Upload Toronto Brand + High-Intent EN campaigns (C1 + C2)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d9-gagan-2"><input type="checkbox" class="task-card__check" data-task="d9-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Set up Halifax Meta Ads — retargeting campaign</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d9-gagan-3"><input type="checkbox" class="task-card__check" data-task="d9-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Increase Ottawa + Halifax to 75% budget</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d9-rey-1"><input type="checkbox" class="task-card__check" data-task="d9-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Circle on all 6 buildings — FB Marketplace</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d9-rey-2"><input type="checkbox" class="task-card__check" data-task="d9-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Toronto Spareroom ISO outreach (10+ messages)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d9-rey-3"><input type="checkbox" class="task-card__check" data-task="d9-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Post Circle on Spareroom + Craigslist</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 10 -->
+<div class="day-card" data-phase="2" id="day-10" data-day="10">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 10</span><span class="day-card__name">Toronto Launch + London Research Begins</span></div>
+    <span class="day-card__counter" data-day-counter="10"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:39.8%"></div></div>
+    <span class="day-card__budget-amount">C$259/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d10-hunter-1"><input type="checkbox" class="task-card__check" data-task="d10-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-ad-copy.md</span></div><div class="task-card__desc">Generate London Nook ad copy (UK English — 3 RSAs)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d10-hunter-2"><input type="checkbox" class="task-card__check" data-task="d10-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">platform-openrent.md</span></div><div class="task-card__desc">Begin London platform research — OpenRent, Rightmove, Zoopla requirements</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d10-gagan-1"><input type="checkbox" class="task-card__check" data-task="d10-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-toronto.md</span></div><div class="task-card__desc">Upload Toronto Newcomer campaign (C4), add all extensions</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d10-gagan-2"><input type="checkbox" class="task-card__check" data-task="d10-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-toronto.md</span></div><div class="task-card__desc">Launch Toronto Google Ads at 50% budget (C$50/day)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d10-gagan-3"><input type="checkbox" class="task-card__check" data-task="d10-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Set up Toronto Meta Ads — retargeting</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d10-rey-1"><input type="checkbox" class="task-card__check" data-task="d10-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-coliving-com.md</span></div><div class="task-card__desc">Post Circle on Coliving.com + Rentals.ca</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d10-rey-2"><input type="checkbox" class="task-card__check" data-task="d10-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Full refresh: Montreal + Ottawa + Halifax FB Marketplace</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d10-rey-3"><input type="checkbox" class="task-card__check" data-task="d10-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Toronto FB Groups ISO posting</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 11-12 -->
+<div class="day-card day-card--range" data-phase="2" id="day-11-12" data-day="11-12">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 11-12</span><span class="day-card__name">London Prep + Portfolio Tuning</span></div>
+    <span class="day-card__counter" data-day-counter="11-12"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:75.4%"></div></div>
+    <span class="day-card__budget-amount">C$490/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d11-hunter-1"><input type="checkbox" class="task-card__check" data-task="d11-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-listing-descriptions.md</span></div><div class="task-card__desc">Generate London listing descriptions (UK English format)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d11-hunter-2"><input type="checkbox" class="task-card__check" data-task="d11-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">Generate London ISO outreach scripts (UK English)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d11-hunter-3"><input type="checkbox" class="task-card__check" data-task="d11-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">A/B test analysis — which RSA headlines performing best across portfolio</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d11-gagan-1"><input type="checkbox" class="task-card__check" data-task="d11-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-london.md</span></div><div class="task-card__desc">Create Nook Google Ads account (GBP billing, GMT timezone)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d11-gagan-2"><input type="checkbox" class="task-card__check" data-task="d11-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Install GA4 + GTM + Meta Pixel on nookrent.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d11-gagan-3"><input type="checkbox" class="task-card__check" data-task="d11-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">CITY-LONDON.md</span></div><div class="task-card__desc">Verify GDPR compliance — cookie consent banner on nookrent.com</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d11-gagan-4"><input type="checkbox" class="task-card__check" data-task="d11-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-google-business.md</span></div><div class="task-card__desc">Create Google Business Profiles for first 6 buildings (MTL + OTT)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d11-rey-1"><input type="checkbox" class="task-card__check" data-task="d11-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Create UK-based Spareroom account, post Nook listings</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d11-rey-2"><input type="checkbox" class="task-card__check" data-task="d11-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-openrent.md</span></div><div class="task-card__desc">Create OpenRent account, post first Nook listing (£49)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d11-rey-3"><input type="checkbox" class="task-card__check" data-task="d11-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-facebook-marketplace.md</span></div><div class="task-card__desc">Post Nook on FB Marketplace (UK account required)</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 13 -->
+<div class="day-card" data-phase="2" id="day-13" data-day="13">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 13</span><span class="day-card__name">London Ads Build</span></div>
+    <span class="day-card__counter" data-day-counter="13"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:75.4%"></div></div>
+    <span class="day-card__budget-amount">C$490/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d13-hunter-1"><input type="checkbox" class="task-card__check" data-task="d13-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Performance report: All 5 cities (MTL/OTT/HFX/TOR/LON prep)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d13-gagan-1"><input type="checkbox" class="task-card__check" data-task="d13-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-london.md</span></div><div class="task-card__desc">Upload Nook Brand + High-Intent EN + Newcomer campaigns</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d13-gagan-2"><input type="checkbox" class="task-card__check" data-task="d13-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-london.md</span></div><div class="task-card__desc">Add Nook ad extensions (Canary Wharf, Central London sitelinks)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d13-gagan-3"><input type="checkbox" class="task-card__check" data-task="d13-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">google-ads-london.md</span></div><div class="task-card__desc">Launch Nook Google Ads at 50% budget (£20/day)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d13-rey-1"><input type="checkbox" class="task-card__check" data-task="d13-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-coliving-com.md</span></div><div class="task-card__desc">Post Nook on Coliving.com</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d13-rey-2"><input type="checkbox" class="task-card__check" data-task="d13-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">templates-iso-outreach.md</span></div><div class="task-card__desc">London Spareroom ISO outreach (15+ messages — Spareroom is dominant in London)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d13-rey-3"><input type="checkbox" class="task-card__check" data-task="d13-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Full refresh: ALL cities FB Marketplace</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 14 -->
+<div class="day-card" data-phase="2" id="day-14" data-day="14">
+  <div class="day-card__header">
+    <div class="day-card__title"><span class="day-card__num">DAY 14</span><span class="day-card__name">Week 2 Review — All 6 Cities Live</span></div>
+    <span class="day-card__counter" data-day-counter="14"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="2" style="width:75.4%"></div></div>
+    <span class="day-card__budget-amount">C$490/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d14-hunter-1"><input type="checkbox" class="task-card__check" data-task="d14-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">02-KPI-DASHBOARD.md</span></div><div class="task-card__desc">Full Week 2 performance report — all 6 cities</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d14-hunter-2"><input type="checkbox" class="task-card__check" data-task="d14-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Keyword performance analysis — top 20 keywords, bottom 20 keywords</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d14-hunter-3"><input type="checkbox" class="task-card__check" data-task="d14-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span><span class="task-card__ref">HUNTER-PLAYBOOK.md</span></div><div class="task-card__desc">Content calendar for Weeks 3-4 (blog posts, social media)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d14-gagan-1"><input type="checkbox" class="task-card__check" data-task="d14-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">GOOGLE-ADS-MASTER.md</span></div><div class="task-card__desc">All cities: Quality Score audit, flag QS &lt; 5, pause QS &lt; 3</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d14-gagan-2"><input type="checkbox" class="task-card__check" data-task="d14-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">00-MASTER-PLAN.md</span></div><div class="task-card__desc">Budget increase plan: move all cities to 75-100%</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d14-gagan-3"><input type="checkbox" class="task-card__check" data-task="d14-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Set up London Meta Ads</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d14-rey-1"><input type="checkbox" class="task-card__check" data-task="d14-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">PLATFORM-MASTER-GUIDE.md</span></div><div class="task-card__desc">Full platform audit: count active listings per city per platform</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d14-rey-2"><input type="checkbox" class="task-card__check" data-task="d14-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">REY-PLAYBOOK.md</span></div><div class="task-card__desc">Week 2 lead report + response time metrics</div></div></div>
+  </div>
+</div>
+
+<!-- WEEK 2 CHECKPOINT -->
+<div class="checkpoint" id="checkpoint-2">
+  <div class="checkpoint__title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7FB685" stroke-width="2"/><path d="M8 12l3 3 5-5" stroke="#7FB685" stroke-width="2" stroke-linecap="round"/></svg> Week 2 Checkpoint</div>
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Montreal leads (14 days)</td><td>140+</td><td><input type="checkbox" class="ck-check" data-task="ck2-1"></td></tr>
+      <tr><td>Ottawa leads (12 days)</td><td>80+</td><td><input type="checkbox" class="ck-check" data-task="ck2-2"></td></tr>
+      <tr><td>Halifax leads (9 days)</td><td>30+</td><td><input type="checkbox" class="ck-check" data-task="ck2-3"></td></tr>
+      <tr><td>Toronto leads (5 days)</td><td>30+</td><td><input type="checkbox" class="ck-check" data-task="ck2-4"></td></tr>
+      <tr><td>London leads (2 days)</td><td>10+</td><td><input type="checkbox" class="ck-check" data-task="ck2-5"></td></tr>
+      <tr><td>Total portfolio leads</td><td>290+</td><td><input type="checkbox" class="ck-check" data-task="ck2-6"></td></tr>
+      <tr><td>All Google Ads campaigns live</td><td>18+ campaigns</td><td><input type="checkbox" class="ck-check" data-task="ck2-7"></td></tr>
+      <tr><td>All Meta Ads campaigns live</td><td>6 retargeting</td><td><input type="checkbox" class="ck-check" data-task="ck2-8"></td></tr>
+      <tr><td>Active organic listings (total)</td><td>50+</td><td><input type="checkbox" class="ck-check" data-task="ck2-9"></td></tr>
+      <tr><td>Average response time</td><td>&lt; 7 min</td><td><input type="checkbox" class="ck-check" data-task="ck2-10"></td></tr>
+      <tr><td>Total spend (14 days)</td><td>~C$3,500-4,500</td><td><input type="checkbox" class="ck-check" data-task="ck2-11"></td></tr>
+    </tbody>
+  </table>
+  <div class="checkpoint__note"><strong>Go/No-Go:</strong> If any city has CPA &gt; 3x target with 0 conversions after 7 days, audit landing page and tracking before increasing budget.</div>
+</div>
+
+<!-- ================= PHASE 3 ================= -->
+<div class="phase-header" id="phase-3">
+  <div class="phase-header__badge" data-phase="3">3</div>
+  <div class="phase-header__text">
+    <h2>Optimization</h2>
+    <p>Days 15-21 — All cities at 100% budget, bidding transitions, A/B testing, content launch</p>
+  </div>
+</div>
+
+<!-- DAY 15-17 -->
+<div class="day-card day-card--range" data-phase="3" id="day-15-17" data-day="15-17">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 15-17</span><span class="day-card__name">Full Budget Activation</span></div>
+    <span class="day-card__counter" data-day-counter="15-17"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="3" style="width:100%"></div></div>
+    <span class="day-card__budget-amount">C$650/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d15-hunter-1"><input type="checkbox" class="task-card__check" data-task="d15-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Launch blog content — 1 post per city (6 total), SEO-optimized</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d15-hunter-2"><input type="checkbox" class="task-card__check" data-task="d15-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Set up email sequences in CRM for all 6 cities (Welcome + Post-Tour)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d15-hunter-3"><input type="checkbox" class="task-card__check" data-task="d15-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Create A/B test plan for landing pages (top 3 cities)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d15-hunter-4"><input type="checkbox" class="task-card__check" data-task="d15-hunter-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Generate social media content — 12 posts per brand for Month 1</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d15-gagan-1"><input type="checkbox" class="task-card__check" data-task="d15-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Increase ALL cities to 100% budget</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d15-gagan-2"><input type="checkbox" class="task-card__check" data-task="d15-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Switch Montreal to Target CPA (if 15+ conversions achieved)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d15-gagan-3"><input type="checkbox" class="task-card__check" data-task="d15-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Launch lookalike audiences on Meta Ads (MTL + OTT first)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d15-gagan-4"><input type="checkbox" class="task-card__check" data-task="d15-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-google-business.md</span></div><div class="task-card__desc">Create Google Business Profiles for remaining buildings</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d15-gagan-5"><input type="checkbox" class="task-card__check" data-task="d15-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Instagram first posts for each brand</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d15-rey-1"><input type="checkbox" class="task-card__check" data-task="d15-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">PLATFORM-MASTER-GUIDE.md</span></div><div class="task-card__desc">Full platform posting audit — ensure every platform/city combo is active</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d15-rey-2"><input type="checkbox" class="task-card__check" data-task="d15-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Increase ISO outreach volume to 15-20 messages/city/day</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d15-rey-3"><input type="checkbox" class="task-card__check" data-task="d15-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Begin Reddit outreach for Toronto + Montreal</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d15-rey-4"><input type="checkbox" class="task-card__check" data-task="d15-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-kangalou.md</span></div><div class="task-card__desc">Post on Kangalou (Montreal only)</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 18-21 -->
+<div class="day-card day-card--range" data-phase="3" id="day-18-21" data-day="18-21">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 18-21</span><span class="day-card__name">A/B Testing + Channel Expansion</span></div>
+    <span class="day-card__counter" data-day-counter="18-21"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="3" style="width:100%"></div></div>
+    <span class="day-card__budget-amount">C$650/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d18-hunter-1"><input type="checkbox" class="task-card__check" data-task="d18-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">A/B test RSA variations — swap bottom 3 performing headlines per city</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d18-hunter-2"><input type="checkbox" class="task-card__check" data-task="d18-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Analyze lead quality distribution (Hot/Warm/Cold) per city</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d18-hunter-3"><input type="checkbox" class="task-card__check" data-task="d18-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Create lead scoring criteria for CRM implementation</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d18-hunter-4"><input type="checkbox" class="task-card__check" data-task="d18-hunter-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Generate Month 2 content calendar</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d18-gagan-1"><input type="checkbox" class="task-card__check" data-task="d18-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Switch Ottawa + Halifax to Target CPA (if 15+ conversions)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d18-gagan-2"><input type="checkbox" class="task-card__check" data-task="d18-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Launch Meta awareness campaigns (new audience, top 3 cities)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d18-gagan-3"><input type="checkbox" class="task-card__check" data-task="d18-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-rightmove.md</span></div><div class="task-card__desc">Review Rightmove/Zoopla agent partnership options for London</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d18-gagan-4"><input type="checkbox" class="task-card__check" data-task="d18-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Audit Meta ad creative performance — refresh underperformers</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d18-rey-1"><input type="checkbox" class="task-card__check" data-task="d18-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Test Zumper paid boost (Toronto)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d18-rey-2"><input type="checkbox" class="task-card__check" data-task="d18-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">platform-spareroom.md</span></div><div class="task-card__desc">Expand London Spareroom to Premium account (£12/week)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d18-rey-3"><input type="checkbox" class="task-card__check" data-task="d18-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">FB Group posting for all cities (scheduled posts)</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d18-rey-4"><input type="checkbox" class="task-card__check" data-task="d18-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Begin WhatsApp remarketing — message past leads who toured but didn't apply</div></div></div>
+  </div>
+</div>
+
+<!-- WEEK 3 CHECKPOINT -->
+<div class="checkpoint" id="checkpoint-3">
+  <div class="checkpoint__title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7FB685" stroke-width="2"/><path d="M8 12l3 3 5-5" stroke="#7FB685" stroke-width="2" stroke-linecap="round"/></svg> Week 3 Checkpoint</div>
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Total portfolio leads (21 days)</td><td>700+</td><td><input type="checkbox" class="ck-check" data-task="ck3-1"></td></tr>
+      <tr><td>Daily lead run rate</td><td>50+ per day</td><td><input type="checkbox" class="ck-check" data-task="ck3-2"></td></tr>
+      <tr><td>Blended CPL</td><td>&lt; C$20</td><td><input type="checkbox" class="ck-check" data-task="ck3-3"></td></tr>
+      <tr><td>Google Ads campaigns live</td><td>18+</td><td><input type="checkbox" class="ck-check" data-task="ck3-4"></td></tr>
+      <tr><td>Meta Ads campaigns live</td><td>12+</td><td><input type="checkbox" class="ck-check" data-task="ck3-5"></td></tr>
+      <tr><td>Active organic listings</td><td>60+</td><td><input type="checkbox" class="ck-check" data-task="ck3-6"></td></tr>
+      <tr><td>Response time</td><td>&lt; 5 min</td><td><input type="checkbox" class="ck-check" data-task="ck3-7"></td></tr>
+      <tr><td>Tours booked (total)</td><td>70+</td><td><input type="checkbox" class="ck-check" data-task="ck3-8"></td></tr>
+      <tr><td>Applications submitted</td><td>35+</td><td><input type="checkbox" class="ck-check" data-task="ck3-9"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= PHASE 4 ================= -->
+<div class="phase-header" id="phase-4">
+  <div class="phase-header__badge" data-phase="4">4</div>
+  <div class="phase-header__text">
+    <h2>Scaling</h2>
+    <p>Days 22-30 — Approaching 120 leads/day, all systems optimized, ready for Month 2</p>
+  </div>
+</div>
+
+<!-- DAY 22-25 -->
+<div class="day-card day-card--range" data-phase="4" id="day-22-25" data-day="22-25">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 22-25</span><span class="day-card__name">Scale + Optimize</span></div>
+    <span class="day-card__counter" data-day-counter="22-25"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="4" style="width:100%"></div></div>
+    <span class="day-card__budget-amount">C$650/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d22-hunter-1"><input type="checkbox" class="task-card__check" data-task="d22-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Full Month 1 retrospective analysis — what's working, what's not per city</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d22-hunter-2"><input type="checkbox" class="task-card__check" data-task="d22-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Develop Month 2 content strategy based on data</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d22-hunter-3"><input type="checkbox" class="task-card__check" data-task="d22-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Create automated daily reporting dashboard (Google Looker Studio)</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d22-hunter-4"><input type="checkbox" class="task-card__check" data-task="d22-hunter-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Generate refresh ad copy for underperforming campaigns</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d22-gagan-1"><input type="checkbox" class="task-card__check" data-task="d22-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Switch Toronto + London to Target CPA (if 15+ conversions)</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d22-gagan-2"><input type="checkbox" class="task-card__check" data-task="d22-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Cross-city budget reallocation based on CPA performance</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d22-gagan-3"><input type="checkbox" class="task-card__check" data-task="d22-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span><span class="task-card__ref">platform-meta-ads.md</span></div><div class="task-card__desc">Expand Meta Ads — test interest-based campaigns for all cities</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d22-gagan-4"><input type="checkbox" class="task-card__check" data-task="d22-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Google Ads: expand top-performing keywords to broad match</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d22-gagan-5"><input type="checkbox" class="task-card__check" data-task="d22-gagan-5"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Full negative keyword mining pass — all cities</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d22-rey-1"><input type="checkbox" class="task-card__check" data-task="d22-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span><span class="task-card__ref">REY-PLAYBOOK.md</span></div><div class="task-card__desc">BOOM protocol test — simulate 36-hour blitz for lowest-occupancy city</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d22-rey-2"><input type="checkbox" class="task-card__check" data-task="d22-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Platform performance audit — drop any Tier 3 platforms with 0 leads</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d22-rey-3"><input type="checkbox" class="task-card__check" data-task="d22-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Double ISO outreach for top 2 performing cities</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d22-rey-4"><input type="checkbox" class="task-card__check" data-task="d22-rey-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Partner outreach — contact 3 universities per city about housing partnerships</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 26-28 -->
+<div class="day-card day-card--range" data-phase="4" id="day-26-28" data-day="26-28">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 26-28</span><span class="day-card__name">Final Optimization Sprint</span></div>
+    <span class="day-card__counter" data-day-counter="26-28"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="4" style="width:100%"></div></div>
+    <span class="day-card__budget-amount">C$650/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d26-hunter-1"><input type="checkbox" class="task-card__check" data-task="d26-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Final Month 1 performance report draft</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d26-hunter-2"><input type="checkbox" class="task-card__check" data-task="d26-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Month 2 plan outline — budget recommendations, channel adjustments</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d26-hunter-3"><input type="checkbox" class="task-card__check" data-task="d26-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Refresh all template files with learnings from Month 1</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d26-gagan-1"><input type="checkbox" class="task-card__check" data-task="d26-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Final bidding strategy audit — all campaigns should be on Target CPA</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d26-gagan-2"><input type="checkbox" class="task-card__check" data-task="d26-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Pause any keywords with spend &gt; C$50 and 0 conversions</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d26-gagan-3"><input type="checkbox" class="task-card__check" data-task="d26-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Launch remarketing lists for search ads (RLSA) — top 3 cities</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d26-gagan-4"><input type="checkbox" class="task-card__check" data-task="d26-gagan-4"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Prepare Month 2 budget proposal</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d26-rey-1"><input type="checkbox" class="task-card__check" data-task="d26-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Full platform refresh — all listings updated with latest availability</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d26-rey-2"><input type="checkbox" class="task-card__check" data-task="d26-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Compile lead source report — which platforms actually converted to tours/apps</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d26-rey-3"><input type="checkbox" class="task-card__check" data-task="d26-rey-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Test after-hours auto-responder effectiveness</div></div></div>
+  </div>
+</div>
+
+<!-- DAY 29-30 -->
+<div class="day-card day-card--range" data-phase="4" id="day-29-30" data-day="29-30">
+  <div class="day-card__header" onclick="App.toggleCollapse(this.parentElement)">
+    <div class="day-card__title"><span class="day-card__num">DAY 29-30</span><span class="day-card__name">Month 1 Close + Month 2 Launch Prep</span></div>
+    <span class="day-card__counter" data-day-counter="29-30"></span>
+  </div>
+  <div class="day-card__budget">
+    <span class="day-card__budget-label">Budget</span>
+    <div class="budget-bar"><div class="budget-bar__fill" data-phase="4" style="width:100%"></div></div>
+    <span class="day-card__budget-amount">C$650/day</span>
+  </div>
+  <div class="task-list">
+    <div class="task-card" data-member="hunter" data-id="d29-hunter-1"><input type="checkbox" class="task-card__check" data-task="d29-hunter-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Final Month 1 retrospective report — all metrics, all cities, ROI analysis</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d29-hunter-2"><input type="checkbox" class="task-card__check" data-task="d29-hunter-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Month 2 execution plan — priorities, budget changes, new channels</div></div></div>
+    <div class="task-card" data-member="hunter" data-id="d29-hunter-3"><input type="checkbox" class="task-card__check" data-task="d29-hunter-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="hunter">Hunter</span></div><div class="task-card__desc">Update all playbooks with Month 1 learnings</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d29-gagan-1"><input type="checkbox" class="task-card__check" data-task="d29-gagan-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Month 1 budget reconciliation — actual vs planned spend per city</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d29-gagan-2"><input type="checkbox" class="task-card__check" data-task="d29-gagan-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Month 2 budget allocation — shift toward best-performing cities</div></div></div>
+    <div class="task-card" data-member="gagan" data-id="d29-gagan-3"><input type="checkbox" class="task-card__check" data-task="d29-gagan-3"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="gagan">Gagan</span></div><div class="task-card__desc">Account health check — all accounts in good standing</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d29-rey-1"><input type="checkbox" class="task-card__check" data-task="d29-rey-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Final Month 1 lead count + conversion metrics</div></div></div>
+    <div class="task-card" data-member="rey" data-id="d29-rey-2"><input type="checkbox" class="task-card__check" data-task="d29-rey-2"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="rey">Rey</span></div><div class="task-card__desc">Month 2 platform plan — add or drop platforms based on performance</div></div></div>
+    <div class="task-card" data-member="all" data-id="d29-all-1"><input type="checkbox" class="task-card__check" data-task="d29-all-1"><div class="task-card__body"><div class="task-card__top"><span class="task-card__badge" data-member="all">All</span></div><div class="task-card__desc">Month 1 Review Meeting — 30 minutes, all three team members</div></div></div>
+  </div>
+</div>
+
+<!-- MONTH 1 FINAL CHECKPOINT -->
+<div class="checkpoint" id="checkpoint-4">
+  <div class="checkpoint__title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#7FB685" stroke-width="2"/><path d="M8 12l3 3 5-5" stroke="#7FB685" stroke-width="2" stroke-linecap="round"/></svg> Month 1 Final Checkpoint</div>
+  <table>
+    <thead><tr><th>Metric</th><th>Target</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Total leads (30 days)</td><td>1,500-2,000</td><td><input type="checkbox" class="ck-check" data-task="ck4-1"></td></tr>
+      <tr><td>Daily run rate (last 7 days)</td><td>80-120/day</td><td><input type="checkbox" class="ck-check" data-task="ck4-2"></td></tr>
+      <tr><td>Montreal leads</td><td>400+</td><td><input type="checkbox" class="ck-check" data-task="ck4-3"></td></tr>
+      <tr><td>Ottawa (Passage) leads</td><td>200+</td><td><input type="checkbox" class="ck-check" data-task="ck4-4"></td></tr>
+      <tr><td>Ottawa (Riverflow) leads</td><td>100+</td><td><input type="checkbox" class="ck-check" data-task="ck4-5"></td></tr>
+      <tr><td>Toronto leads</td><td>300+</td><td><input type="checkbox" class="ck-check" data-task="ck4-6"></td></tr>
+      <tr><td>London leads</td><td>200+</td><td><input type="checkbox" class="ck-check" data-task="ck4-7"></td></tr>
+      <tr><td>Halifax leads</td><td>150+</td><td><input type="checkbox" class="ck-check" data-task="ck4-8"></td></tr>
+      <tr><td>Total spend</td><td>C$12,000-16,000</td><td><input type="checkbox" class="ck-check" data-task="ck4-9"></td></tr>
+      <tr><td>Blended CPL</td><td>&lt; C$15</td><td><input type="checkbox" class="ck-check" data-task="ck4-10"></td></tr>
+      <tr><td>Tours booked</td><td>150+</td><td><input type="checkbox" class="ck-check" data-task="ck4-11"></td></tr>
+      <tr><td>Applications submitted</td><td>75+</td><td><input type="checkbox" class="ck-check" data-task="ck4-12"></td></tr>
+      <tr><td>Move-ins</td><td>30+</td><td><input type="checkbox" class="ck-check" data-task="ck4-13"></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ================= STANDING TASKS ================= -->
+<div class="standing-section" id="standing-tasks">
+  <div class="standing-section__title" onclick="this.parentElement.classList.toggle('collapsed')">
+    📋 Daily Standing Tasks (Every Day, Days 1-30)
+  </div>
+  <div class="standing-section__body">
+    <div class="standing-section__sub"><div class="dot" style="background:var(--rey)"></div> Rey — Every Day</div>
+    <div class="task-list">
+      <div class="task-card" data-member="rey" data-id="st-rey-1"><input type="checkbox" class="task-card__check" data-task="st-rey-1"><div class="task-card__body"><div class="task-card__desc">Check all platform messages by 9:15 AM</div></div></div>
+      <div class="task-card" data-member="rey" data-id="st-rey-2"><input type="checkbox" class="task-card__check" data-task="st-rey-2"><div class="task-card__body"><div class="task-card__desc">Respond to every lead within 5 minutes during business hours</div></div></div>
+      <div class="task-card" data-member="rey" data-id="st-rey-3"><input type="checkbox" class="task-card__check" data-task="st-rey-3"><div class="task-card__body"><div class="task-card__desc">Send 10+ ISO outreach messages per active city</div></div></div>
+      <div class="task-card" data-member="rey" data-id="st-rey-4"><input type="checkbox" class="task-card__check" data-task="st-rey-4"><div class="task-card__body"><div class="task-card__desc">Log all leads in tracking sheet</div></div></div>
+      <div class="task-card" data-member="rey" data-id="st-rey-5"><input type="checkbox" class="task-card__check" data-task="st-rey-5"><div class="task-card__body"><div class="task-card__desc">Follow up on yesterday's unanswered leads</div></div></div>
+    </div>
+    <div class="standing-section__sub"><div class="dot" style="background:var(--gagan)"></div> Gagan — Every Weekday</div>
+    <div class="task-list">
+      <div class="task-card" data-member="gagan" data-id="st-gagan-1"><input type="checkbox" class="task-card__check" data-task="st-gagan-1"><div class="task-card__body"><div class="task-card__desc">Check Google Ads for disapproved ads (fix same day)</div></div></div>
+      <div class="task-card" data-member="gagan" data-id="st-gagan-2"><input type="checkbox" class="task-card__check" data-task="st-gagan-2"><div class="task-card__body"><div class="task-card__desc">Monitor daily spend pacing (are budgets on track?)</div></div></div>
+      <div class="task-card" data-member="gagan" data-id="st-gagan-3"><input type="checkbox" class="task-card__check" data-task="st-gagan-3"><div class="task-card__body"><div class="task-card__desc">Check Meta Ads delivery status</div></div></div>
+      <div class="task-card" data-member="gagan" data-id="st-gagan-4"><input type="checkbox" class="task-card__check" data-task="st-gagan-4"><div class="task-card__body"><div class="task-card__desc">Respond to any Google Business reviews within 24h</div></div></div>
+    </div>
+    <div class="standing-section__sub"><div class="dot" style="background:var(--hunter)"></div> Hunter — Every Weekday</div>
+    <div class="task-list">
+      <div class="task-card" data-member="hunter" data-id="st-hunter-1"><input type="checkbox" class="task-card__check" data-task="st-hunter-1"><div class="task-card__body"><div class="task-card__desc">Generate any requested content (ad copy, descriptions, scripts)</div></div></div>
+      <div class="task-card" data-member="hunter" data-id="st-hunter-2"><input type="checkbox" class="task-card__check" data-task="st-hunter-2"><div class="task-card__body"><div class="task-card__desc">Monitor KPI dashboard alerts</div></div></div>
+      <div class="task-card" data-member="hunter" data-id="st-hunter-3"><input type="checkbox" class="task-card__check" data-task="st-hunter-3"><div class="task-card__body"><div class="task-card__desc">Review and optimize any flagged campaigns</div></div></div>
+      <div class="task-card" data-member="hunter" data-id="st-hunter-4"><input type="checkbox" class="task-card__check" data-task="st-hunter-4"><div class="task-card__body"><div class="task-card__desc">Update reporting with latest data</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= DECISION POINTS ================= -->
+<div class="special-section" id="decision-points">
+  <div class="special-section__title">🎯 Key Decision Points</div>
+  <div class="decision-card"><div class="decision-card__day">Day 7</div><div class="decision-card__body"><div class="decision-card__q">Increase Ottawa/Halifax budget?</div><div class="decision-card__criteria">If CPA &lt; 2x target and conversions flowing</div><div class="decision-card__owner">Owner: Gagan</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 10</div><div class="decision-card__body"><div class="decision-card__q">Launch Toronto?</div><div class="decision-card__criteria">Only if tracking is verified on circlestay.ca</div><div class="decision-card__owner">Owner: Gagan</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 14</div><div class="decision-card__body"><div class="decision-card__q">Move to Target CPA?</div><div class="decision-card__criteria">If city has 15+ conversions in 14 days</div><div class="decision-card__owner">Owner: Gagan</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 14</div><div class="decision-card__body"><div class="decision-card__q">Kill any channel?</div><div class="decision-card__criteria">If 0 leads from a Tier 1 platform after 7 days</div><div class="decision-card__owner">Owner: Rey</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 21</div><div class="decision-card__body"><div class="decision-card__q">Cross-city budget reallocation?</div><div class="decision-card__criteria">Based on CPA comparison across cities</div><div class="decision-card__owner">Owner: Gagan + Hunter</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 28</div><div class="decision-card__body"><div class="decision-card__q">Month 2 budget increase?</div><div class="decision-card__criteria">If blended CPA &lt; target and lead volume meets goals</div><div class="decision-card__owner">Owner: All</div></div></div>
+  <div class="decision-card"><div class="decision-card__day">Day 30</div><div class="decision-card__body"><div class="decision-card__q">Add new channels for Month 2?</div><div class="decision-card__criteria">Based on Tier 3 performance and team bandwidth</div><div class="decision-card__owner">Owner: All</div></div></div>
+</div>
+
+<!-- ================= RISK TRIGGERS ================= -->
+<div class="special-section" id="risk-triggers">
+  <div class="special-section__title">⚠️ Risk Triggers</div>
+  <div class="risk-card"><div class="risk-card__day">Day 3</div><div class="risk-card__body"><div class="risk-card__trigger">Zero impressions on any campaign</div><div class="risk-card__action">Check bids, targeting, ad approvals immediately</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 5</div><div class="risk-card__body"><div class="risk-card__trigger">FB Marketplace account restricted</div><div class="risk-card__action">Switch to backup account, rest original 7 days</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 7</div><div class="risk-card__body"><div class="risk-card__trigger">&lt; 50% of Week 1 lead target</div><div class="risk-card__action">Audit: tracking broken? Ads disapproved? Listings removed?</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 10</div><div class="risk-card__body"><div class="risk-card__trigger">Riverflow leads going to Passage (or vice versa)</div><div class="risk-card__action">Cross-negative keyword emergency audit</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 14</div><div class="risk-card__body"><div class="risk-card__trigger">Any city CPA &gt; 3x target</div><div class="risk-card__action">Pause lowest-performing ad groups, tighten keywords</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 21</div><div class="risk-card__body"><div class="risk-card__trigger">London &lt; 5 leads after 8 days</div><div class="risk-card__action">Check UK-specific setup: GBP, Greater London geo, UK terminology</div></div></div>
+  <div class="risk-card"><div class="risk-card__day">Day 30</div><div class="risk-card__body"><div class="risk-card__trigger">Total leads &lt; 1,000</div><div class="risk-card__action">Trigger Cockroach Strategy for underperforming cities</div></div></div>
+</div>
+
+</main>
+</div>
+
+<script>
+const App = (() => {
+  const STORAGE_KEY = 'coliville-timeline-v1';
+  const DATE_KEY = 'coliville-timeline-start-date';
+  const THEME_KEY = 'coliville-timeline-theme';
+  const CIRC = 56.5; // 2 * PI * 9
+
+  // ===== TASK STORE =====
+  const store = {
+    _data: null,
+    load() {
+      try { this._data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch { this._data = {}; }
+      return this._data;
+    },
+    get(id) { return (this._data || this.load())[id] || false; },
+    set(id, val) {
+      if (!this._data) this.load();
+      this._data[id] = val;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this._data));
+    }
+  };
+
+  // ===== INIT CHECKBOXES =====
+  function initCheckboxes() {
+    store.load();
+    document.querySelectorAll('[data-task]').forEach(cb => {
+      const id = cb.dataset.task;
+      cb.checked = store.get(id);
+      const card = cb.closest('.task-card');
+      if (card && cb.checked) card.classList.add('completed');
+    });
+    document.addEventListener('change', e => {
+      if (!e.target.dataset.task) return;
+      const id = e.target.dataset.task;
+      store.set(id, e.target.checked);
+      const card = e.target.closest('.task-card');
+      if (card) card.classList.toggle('completed', e.target.checked);
+      updateProgress();
+    });
+  }
+
+  // ===== PROGRESS TRACKER =====
+  function updateProgress() {
+    const allTasks = document.querySelectorAll('.task-card__check[data-task]');
+    const allChecked = document.querySelectorAll('.task-card__check[data-task]:checked');
+    // Filter by visibility (team filter)
+    let visTotal = 0, visChecked = 0;
+    allTasks.forEach(cb => {
+      const card = cb.closest('.task-card');
+      if (card && !card.classList.contains('hidden')) {
+        visTotal++;
+        if (cb.checked) visChecked++;
+      }
+    });
+    const total = allTasks.length;
+    const checked = allChecked.length;
+    // Overall progress bar
+    const pct = total > 0 ? (checked / total * 100) : 0;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressText').textContent = checked + ' / ' + total;
+    // Per-day counters
+    document.querySelectorAll('[data-day-counter]').forEach(el => {
+      const dayId = el.dataset.dayCounter;
+      const card = el.closest('.day-card');
+      if (!card) return;
+      const tasks = card.querySelectorAll('.task-card__check[data-task]');
+      const done = card.querySelectorAll('.task-card__check[data-task]:checked');
+      el.textContent = done.length + '/' + tasks.length;
+    });
+    // Per-day sidebar rings
+    document.querySelectorAll('.ring-fg[data-day]').forEach(ring => {
+      const dayId = ring.dataset.day;
+      const card = document.getElementById('day-' + dayId);
+      if (!card) return;
+      const tasks = card.querySelectorAll('.task-card__check[data-task]');
+      const done = card.querySelectorAll('.task-card__check[data-task]:checked');
+      const ratio = tasks.length > 0 ? done.length / tasks.length : 0;
+      ring.style.strokeDashoffset = CIRC * (1 - ratio);
+    });
+    // Phase progress segments
+    const phases = { 1: { total: 0, done: 0 }, 2: { total: 0, done: 0 }, 3: { total: 0, done: 0 }, 4: { total: 0, done: 0 } };
+    document.querySelectorAll('.day-card').forEach(card => {
+      const p = card.dataset.phase;
+      if (!p || !phases[p]) return;
+      card.querySelectorAll('.task-card__check[data-task]').forEach(cb => {
+        phases[p].total++;
+        if (cb.checked) phases[p].done++;
+      });
+    });
+    document.querySelectorAll('.topbar__phase-seg').forEach(seg => {
+      const p = seg.dataset.phase;
+      if (!phases[p] || phases[p].total === 0) return;
+      const ratio = phases[p].done / phases[p].total;
+      seg.style.opacity = 0.25 + ratio * 0.75;
+    });
+  }
+
+  // ===== TEAM FILTER =====
+  const activeFilters = { hunter: true, gagan: true, rey: true };
+  function toggleFilter(member) {
+    activeFilters[member] = !activeFilters[member];
+    const btn = document.querySelector(`.filter-btn[data-member="${member}"]`);
+    if (btn) btn.classList.toggle('active', activeFilters[member]);
+    document.querySelectorAll(`.task-card[data-member="${member}"]`).forEach(card => {
+      card.classList.toggle('hidden', !activeFilters[member]);
+    });
+    updateProgress();
+  }
+
+  // ===== SIDEBAR NAV =====
+  function initNav() {
+    document.querySelectorAll('.sidebar__day-btn[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.dataset.target);
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+      });
+    });
+    // Scroll spy
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          document.querySelectorAll('.sidebar__day-btn').forEach(b => b.classList.remove('active'));
+          const btn = document.querySelector(`.sidebar__day-btn[data-target="${id}"]`);
+          if (btn) btn.classList.add('active');
+        }
+      });
+    }, { rootMargin: '-80px 0px -60% 0px', threshold: 0.1 });
+    document.querySelectorAll('.day-card, .standing-section, .special-section').forEach(el => {
+      if (el.id) observer.observe(el);
+    });
+  }
+
+  // ===== TODAY INDICATOR =====
+  function updateToday() {
+    const startStr = localStorage.getItem(DATE_KEY);
+    if (!startStr) return;
+    const start = new Date(startStr + 'T00:00:00');
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+    const diff = Math.floor((now - start) / 86400000) + 1;
+    if (diff < 1 || diff > 30) return;
+    // Find matching day card
+    document.querySelectorAll('.sidebar__day-btn').forEach(btn => btn.classList.remove('today'));
+    document.querySelectorAll('.sidebar__day-btn[data-target]').forEach(btn => {
+      const target = btn.dataset.target;
+      const card = document.getElementById(target);
+      if (!card) return;
+      const dayAttr = card.dataset.day;
+      if (!dayAttr) return;
+      let match = false;
+      if (dayAttr.includes('-')) {
+        const [a, b] = dayAttr.split('-').map(Number);
+        if (diff >= a && diff <= b) match = true;
+      } else {
+        if (parseInt(dayAttr) === diff) match = true;
+      }
+      if (match) btn.classList.add('today');
+    });
+  }
+  function openStartDate() {
+    const modal = document.getElementById('startDateModal');
+    const input = document.getElementById('startDateInput');
+    input.value = localStorage.getItem(DATE_KEY) || '';
+    modal.classList.add('open');
+  }
+  function closeStartDate() {
+    document.getElementById('startDateModal').classList.remove('open');
+  }
+  function saveStartDate() {
+    const val = document.getElementById('startDateInput').value;
+    if (val) {
+      localStorage.setItem(DATE_KEY, val);
+      updateToday();
+    }
+    closeStartDate();
+  }
+
+  // ===== DARK MODE =====
+  function initTheme() {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved) {
+      document.documentElement.dataset.theme = saved;
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+    updateDarkBtn();
+  }
+  function toggleDark() {
+    const current = document.documentElement.dataset.theme;
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem(THEME_KEY, next);
+    updateDarkBtn();
+  }
+  function updateDarkBtn() {
+    const btn = document.getElementById('darkBtn');
+    if (btn) btn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  }
+
+  // ===== COLLAPSIBLE =====
+  function toggleCollapse(el) {
+    el.classList.toggle('collapsed');
+  }
+
+  // ===== INIT =====
+  function init() {
+    initTheme();
+    initCheckboxes();
+    updateProgress();
+    initNav();
+    updateToday();
+    // Close modal on overlay click
+    document.getElementById('startDateModal').addEventListener('click', e => {
+      if (e.target === e.currentTarget) closeStartDate();
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+
+  return { toggleFilter, openStartDate, closeStartDate, saveStartDate, toggleDark, toggleCollapse };
+})();
+</script>
+</body>
+</html>
